@@ -1,3 +1,18 @@
+fastrpc (1.0.10-1) unstable; urgency=medium
+
+  [ Loïc Minier ]
+  * debian/.gitignore: ignore /files
+
+  [ Agathe Porte ]
+  * New upstream release
+  * fastrpc-support: install new systemd service templates
+  * Use d/copyright Disclaimer for contrib explanation
+  * Bump Standards-Version to 4.7.4
+  * wrap-and-sort -sat
+  * Drop "--with autoreconf" dh option (default since compat 10)
+
+ -- Agathe Porte <agathe.porte@oss.qualcomm.com>  Mon, 30 Nov 2026 16:05:08 +0100
+
 fastrpc (1.0.9-1qli1) forky; urgency=medium
 
   [ Loïc Minier ]
