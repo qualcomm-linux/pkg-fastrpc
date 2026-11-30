@@ -1,9 +1,10 @@
-fastrpc (1.0.10-1qli1~) UNRELEASED; urgency=medium
+fastrpc (1.0.10-1qli1) forky; urgency=medium
 
+  [ Agathe Porte ]
   * Merge changes from 1.0.10-1. Remaining changes:
     - Add fastrpc-tests package.
 
- -- Agathe Porte <agathe.porte@oss.qualcomm.com>  Mon, 30 Nov 2026 16:16:59 +0100
+ -- Debusine Action Bot <noreply@bot.invalid>  Mon, 30 Nov 2026 15:22:07 +0000
 
 fastrpc (1.0.10-1) unstable; urgency=medium
 
