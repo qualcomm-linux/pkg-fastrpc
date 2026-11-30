@@ -1,8 +1,9 @@
-fastrpc (1.0.10-1qli1~bpo13+1~) UNRELEASED; urgency=medium
+fastrpc (1.0.10-1qli1~bpo13+1) trixie; urgency=medium
 
+  [ Agathe Porte ]
   * Rebuild for trixie.
 
- -- Agathe Porte <agathe.porte@oss.qualcomm.com>  Mon, 30 Nov 2026 16:29:28 +0100
+ -- Debusine Action Bot <noreply@bot.invalid>  Mon, 30 Nov 2026 15:30:48 +0000
 
 fastrpc (1.0.10-1qli1) forky; urgency=medium
 
