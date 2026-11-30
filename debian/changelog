@@ -1,4 +1,4 @@
-fastrpc (1.0.10-1) UNRELEASED; urgency=medium
+fastrpc (1.0.10-1) unstable; urgency=medium
 
   [ Loïc Minier ]
   * debian/.gitignore: ignore /files
@@ -11,7 +11,7 @@ fastrpc (1.0.10-1) UNRELEASED; urgency=medium
   * wrap-and-sort -sat
   * Drop "--with autoreconf" dh option (default since compat 10)
 
- -- Agathe Porte <agathe.porte@oss.qualcomm.com>  Mon, 30 Nov 2026 14:57:13 +0000
+ -- Agathe Porte <agathe.porte@oss.qualcomm.com>  Mon, 30 Nov 2026 16:05:08 +0100
 
 fastrpc (1.0.9-1) unstable; urgency=medium
 
