@@ -2,6 +2,19 @@ Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: fastrpc
 Upstream-Contact: https://github.com/qualcomm/fastrpc/issues/new
 Source: https://github.com/qualcomm/fastrpc
+Disclaimer:
+ Currently upstream is unable to ship the sources for the test suite that is
+ included in the upstream release for technical toolchain reasons, contrary to
+ DFSG. Upstream aim to address this and this is tracked upstream at
+ https://github.com/qualcomm/fastrpc/issues/235.
+ .
+ However, they remain licensed under BSD-3-Clause, so are redistributable
+ by Debian. For this reason, I didn't bother with a repack to exclude the
+ files, instead just ensuring that these do not end up in any binary
+ builds. The upstream build system simply installs these directly with
+ `make install`, so it is trivial to put these files into
+ debian/not-installed with a high degree of confidence that they will not
+ slip through.
 
 Files: *
 Copyright:
