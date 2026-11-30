@@ -3,7 +3,7 @@ Maintainer: Robie Basak <robie.basak@oss.qualcomm.com>
 Uploaders:
  Loïc Minier <loic.minier@oss.qualcomm.com>,
  Agathe Porte <agathe.porte@oss.qualcomm.com>,
-Standards-Version: 4.6.2
+Standards-Version: 4.7.4
 Section: contrib/misc
 Build-Depends:
  debhelper-compat (= 13),
