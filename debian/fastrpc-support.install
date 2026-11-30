@@ -4,9 +4,12 @@ usr/sbin/cdsprpcd
 usr/sbin/sdsprpcd
 usr/sbin/gdsprpcd
 usr/lib/systemd/system/adsprpcd.service
+usr/lib/systemd/system/adsprpcd@.service
 usr/lib/systemd/system/adsprpcd_audiopd.service
+usr/lib/systemd/system/adsprpcd_audiopd@.service
 usr/lib/systemd/system/cdsp1rpcd.service
 usr/lib/systemd/system/cdsprpcd.service
+usr/lib/systemd/system/cdsprpcd@.service
 usr/lib/systemd/system/gdsp0rpcd.service
 usr/lib/systemd/system/gdsp1rpcd.service
 usr/lib/systemd/system/sdsprpcd.service
