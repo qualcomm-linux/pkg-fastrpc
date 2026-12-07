@@ -28,18 +28,8 @@ six .so symlinks and the single set of headers.
 Test suite binaries
 ===================
 
-Currently upstream is unable to ship the sources for the test suite that is
-included in the upstream release for technical toolchain reasons, contrary to
-DFSG. Upstream aim to address this and this is tracked upstream at
-https://github.com/qualcomm/fastrpc/issues/235.
-
-However, they remain licensed under BSD-3-Clause, so are redistributable
-by Debian. For this reason, I didn't bother with a repack to exclude the
-files, instead just ensuring that these do not end up in any binary
-builds. The upstream build system simply installs these directly with
-`make install`, so it is trivial to put these files into
-debian/not-installed with a high degree of confidence that they will not
-slip through.
+The test suite binaries is the main reason why this package is currently
+shipped in contrib instead of main; see d/copyright for more information.
 
 lintian source-contains-prebuilt-binary tags are overriden accordingly,
 but only for the current set of named files so as not to miss anything
