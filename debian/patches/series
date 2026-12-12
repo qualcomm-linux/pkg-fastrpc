@@ -1,2 +1,2 @@
-udev-start-offline-dsp-remoteprocs
+systemd-start-offline-dsp-remoteprocs
 qrb2210-disable-audiopd

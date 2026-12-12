@@ -1,0 +1,154 @@
+From: Loïc Minier <loic.minier@oss.qualcomm.com>
+Subject: systemd: start DSP remoteprocs left offline
+Description: systemd: start DSP remoteprocs left offline
+ When qcom_q6v5_pas is loaded from the initramfs, rproc_add() auto-boots
+ the core before the root filesystem is mounted. /lib/firmware is not
+ reachable yet, so request_firmware() fails with -ENOENT, and the
+ remoteproc core has no retry path: the DSP stays "offline" for the rest
+ of the boot even though the firmware is present on disk. With no DSP
+ there is no rpmsg channel, so no /dev/fastrpc-* node appears and none of
+ the daemons in 60-fastrpc.rules can start.
+ .
+ Add fastrpc-start-dsps.service, which runs once the root filesystem is
+ mounted and writes "start" to the remoteproc state attribute of the
+ DSPs that are still offline after a grace period.
+ .
+ This replaces a udev rule doing the same on the remoteproc "add" event
+ when the state was "offline". That event races with the kernel's own
+ auto-boot, which loads the firmware asynchronously: where the firmware
+ is reachable from the initramfs, as on laptops, both boot the DSP. As
+ rproc_boot() increments rproc->power even when the DSP is already
+ running, the DSP then holds an extra reference, and a later stop or
+ subsystem restart has no effect. Waiting for the kernel's attempt to
+ complete avoids this.
+ .
+ Only cores that qcom_q6v5_pas auto-boots and that FastRPC uses are
+ started. modem and wpss have .auto_boot = false: modem is absent by
+ design on some SoCs, and ath11k owns the wpss lifecycle.
+ .
+ This is a userspace stopgap for the kernel bug; it can be dropped once a
+ kernel-side retry lands.
+ .
+ Relates to https://github.com/qualcomm-linux/kernel/issues/923
+Author: Loïc Minier <loic.minier@oss.qualcomm.com>
+Forwarded: not-yet
+Last-Update: 2026-12-12
+
+Index: pkg-fastrpc-systemd/files/Makefile.am
+===================================================================
+--- pkg-fastrpc-systemd.orig/files/Makefile.am
++++ pkg-fastrpc-systemd/files/Makefile.am
+@@ -23,6 +23,7 @@ systemdsystemunit_DATA = \
+ 	cdsprpcd.service \
+ 	cdsp1rpcd.service \
+ 	cdsprpcd@.service \
++	fastrpc-start-dsps.service \
+ 	gdsp0rpcd.service \
+ 	gdsp1rpcd.service \
+ 	sdsprpcd.service
+@@ -36,6 +37,7 @@ EXTRA_DIST = \
+ 	cdsprpcd.service.in \
+ 	cdsp1rpcd.service.in \
+ 	cdsprpcd@.service.in \
++	fastrpc-start-dsps.service.in \
+ 	gdsp0rpcd.service.in \
+ 	gdsp1rpcd.service.in \
+ 	sdsprpcd.service.in
+@@ -44,6 +46,7 @@ EXTRA_DIST = \
+ %.service: %.service.in Makefile
+ 	$(AM_V_GEN)$(SED) \
+ 		-e 's|@sbindir[@]|$(sbindir)|g' \
++		-e 's|@libexecdir[@]|$(libexecdir)|g' \
+ 		$< > $@
+ 
+ # Clean generated service files
+@@ -53,6 +56,11 @@ CLEANFILES = $(systemdsystemunit_DATA)
+ sysusersdir = @sysusersdir@
+ dist_sysusers_DATA = fastrpc.conf
+ 
++# Starts the DSP remote processors that the kernel left offline at boot, run by
++# fastrpc-start-dsps.service
++fastrpclibexecdir = $(libexecdir)/fastrpc
++dist_fastrpclibexec_SCRIPTS = fastrpc-start-dsps
++
+ # udev rules
+ udevrulesdir = @udevrulesdir@
+ dist_udevrules_DATA = 60-fastrpc.rules
+Index: pkg-fastrpc-systemd/files/fastrpc-start-dsps
+===================================================================
+--- /dev/null
++++ pkg-fastrpc-systemd/files/fastrpc-start-dsps
+@@ -0,0 +1,56 @@
++#!/bin/sh
++# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
++# SPDX-License-Identifier: BSD-3-Clause
++#
++# Start the DSP remote processors that the kernel left offline at boot.
++#
++# When qcom_q6v5_pas is loaded from the initramfs, the kernel auto-boots the
++# DSPs before the root filesystem is mounted. Without /lib/firmware, the
++# firmware load fails, and as the remoteproc core has no retry path, the DSPs
++# stay offline for the whole boot even though their firmware is on disk.
++#
++# This runs once the root filesystem is mounted. It does not start a DSP that
++# the kernel is still auto-booting: starting an already running remote
++# processor takes another reference on it, and a later stop or restart then has
++# no effect. A DSP is only started if it is still offline after a grace period,
++# by which time the kernel's own attempt has completed one way or the other.
++#
++# Only the DSPs that qcom_q6v5_pas auto-boots and that FastRPC uses are
++# considered, by remoteproc name: modem and wpss are not auto-booted, and
++# lpaicp is not a FastRPC domain. The sensor DSP is "slpi" there, "sdsp" being
++# only its FastRPC name.
++
++# Seconds to wait for the kernel to bring up an offline DSP by itself
++grace="${FASTRPC_START_DSPS_GRACE:-10}"
++
++# offline_dsps: print the state files of the matching DSPs that are offline
++offline_dsps() {
++    for rproc in /sys/class/remoteproc/remoteproc*; do
++        [ -r "$rproc/name" ] && [ -r "$rproc/state" ] || continue
++        case "$(cat "$rproc/name")" in
++            adsp|cdsp|cdsp1|gpdsp0|gpdsp1|slpi)
++                ;;
++            *)
++                continue
++                ;;
++        esac
++        if [ "$(cat "$rproc/state")" = offline ]; then
++            echo "$rproc/state"
++        fi
++    done
++}
++
++waited=0
++while [ -n "$(offline_dsps)" ] && [ "$waited" -lt "$grace" ]; do
++    sleep 1
++    waited=$((waited + 1))
++done
++
++# A missing firmware only leaves that DSP offline, it does not fail the unit
++for state in $(offline_dsps); do
++    rproc="${state%/state}"
++    echo "Starting $(cat "$rproc/name") ($(basename "$rproc")), offline after ${waited}s"
++    if ! echo start >"$state"; then
++        echo "Failed to start $(cat "$rproc/name"), is its firmware installed?" >&2
++    fi
++done
+Index: pkg-fastrpc-systemd/files/fastrpc-start-dsps.service.in
+===================================================================
+--- /dev/null
++++ pkg-fastrpc-systemd/files/fastrpc-start-dsps.service.in
+@@ -0,0 +1,12 @@
++[Unit]
++Description=Start DSP remote processors left offline at boot
++Documentation=https://github.com/qualcomm-linux/kernel/issues/923
++ConditionPathIsDirectory=/sys/class/remoteproc
++After=local-fs.target systemd-udev-trigger.service
++
++[Service]
++Type=exec
++ExecStart=@libexecdir@/fastrpc/fastrpc-start-dsps
++
++[Install]
++WantedBy=multi-user.target
