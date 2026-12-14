@@ -14,17 +14,18 @@ unit with a ConditionFirmware= match on the device tree compatible so it
 is skipped on affected machines:
 https://lore.kernel.org/all/20260908-agatti-audio-v4-1-b3db91d3fdec@oss.qualcomm.com/
 
+Signed-off-by: Christopher Obbard <chris.obbard@oss.qualcomm.com>
 Bug: https://github.com/qualcomm-linux/qcom-deb-images/issues/572
 Forwarded: https://github.com/qualcomm/fastrpc/pull/414
-Last-Update: 2026-10-28
-
-Signed-off-by: Christopher Obbard <chris.obbard@oss.qualcomm.com>
+Last-Update: 2026-12-14
+[ap: can be dropped after linux 7.4, contains dt fix]
+Signed-off-by: Agathe Porte <agathe.porte@oss.qualcomm.com>
 ---
  files/adsprpcd_audiopd.service.in | 5 +++++
  1 file changed, 5 insertions(+)
 
 diff --git a/files/adsprpcd_audiopd.service.in b/files/adsprpcd_audiopd.service.in
-index da08bb5..0d303b8 100644
+index b4d913a..f3135d8 100644
 --- a/files/adsprpcd_audiopd.service.in
 +++ b/files/adsprpcd_audiopd.service.in
 @@ -3,6 +3,11 @@ Description=audiopd aDSP RPC daemon

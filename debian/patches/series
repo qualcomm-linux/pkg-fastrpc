@@ -1,2 +1,2 @@
-udev-start-offline-dsp-remoteprocs
-qrb2210-disable-audiopd
+0001-udev-start-DSP-remoteprocs-left-offline.patch
+0002-Disable-audiopd-daemon-on-QRB2210.patch
